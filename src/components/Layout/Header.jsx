@@ -18,7 +18,6 @@ const Header = () => {
     { name: "CSR", path: "/csr" },
     { name: "News & Events", path: "/news" },
     { name: "Find Us", path: "/contact-us" },
-    {name: "Career", path: "/career"},
   ];
 
   const handleClick = () => {
