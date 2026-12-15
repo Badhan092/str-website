@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { FaFacebookF, FaXTwitter, FaLinkedinIn } from "react-icons/fa6";
 import {
@@ -29,6 +29,168 @@ const quickLinks = [
   { href: "/contact-us", label: "Contact Us" },
 ];
 
+/* ==================================================
+   INTERACTIVE PARTICLE "STR" WATERMARK (JSX)
+================================================== */
+const StrParticleWatermark = () => {
+  const containerRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+
+    let particles = [];
+    let animationFrameId;
+    const mouse = { x: -9999, y: -9999, radius: 75 };
+
+    const buildParticles = () => {
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(300, Math.floor(rect.width));
+      const height = Math.max(110, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Render large bold "STR" text to sample its pixel coordinates
+      ctx.clearRect(0, 0, width, height);
+      const fontSize = Math.min(width * 0.16, height * 1.05);
+      ctx.font = `900 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("STR", width / 2, height * 0.56);
+
+      const imageData = ctx.getImageData(0, 0, width * dpr, height * dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const step = Math.max(4, Math.round(4 * dpr));
+      particles = [];
+
+      for (let y = 0; y < imageData.height; y += step) {
+        for (let x = 0; x < imageData.width; x += step) {
+          const index = (y * imageData.width + x) * 4;
+          const alpha = imageData.data[index + 3];
+
+          if (alpha > 128) {
+            const px = x / dpr;
+            const py = y / dpr;
+            // Subtle vertical fade matching the original watermark look
+            const verticalFade = Math.max(0.08, 1 - (py / height) * 0.65);
+
+            particles.push({
+              x: px,
+              y: py,
+              originX: px,
+              originY: py,
+              vx: 0,
+              vy: 0,
+              size: 1.6,
+              baseAlpha: 0.50 * verticalFade,
+              activeAlpha: 0.55,
+              currentAlpha: 0.50 * verticalFade,
+            });
+          }
+        }
+      }
+    };
+
+    const animate = () => {
+      const rect = container.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        // Scatter & brighten particles near the mouse cursor
+        if (dist < mouse.radius && dist > 0) {
+          const force = (mouse.radius - dist) / mouse.radius;
+          const angle = Math.atan2(dy, dx);
+          const push = force * 6.5;
+          p.vx -= Math.cos(angle) * push;
+          p.vy -= Math.sin(angle) * push;
+          p.currentAlpha += (p.activeAlpha - p.currentAlpha) * 0.15;
+        } else {
+          p.currentAlpha += (p.baseAlpha - p.currentAlpha) * 0.08;
+        }
+
+        // Spring pull back to original letter position
+        p.vx += (p.originX - p.x) * 0.07;
+        p.vy += (p.originY - p.y) * 0.07;
+
+        // Smooth damping
+        p.vx *= 0.84;
+        p.vy *= 0.84;
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        ctx.fillStyle = `rgba(219, 234, 254, ${p.currentAlpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    buildParticles();
+    animate();
+
+    const handleMouseMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    };
+
+    const handleMouseLeave = () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    };
+
+    const handleResize = () => {
+      buildParticles();
+    };
+
+    canvas.addEventListener("mousemove", handleMouseMove);
+    canvas.addEventListener("mouseleave", handleMouseLeave);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      canvas.removeEventListener("mousemove", handleMouseMove);
+      canvas.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      className="relative -mt-4 h-[115px] w-full select-none overflow-hidden sm:h-[145px] lg:h-[175px]"
+    >
+      <canvas
+        ref={canvasRef}
+        className="block h-full w-full cursor-crosshair"
+      />
+    </div>
+  );
+};
+
+/* ==================================================
+   MAIN FOOTER COMPONENT
+================================================== */
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
@@ -56,7 +218,7 @@ const Footer = () => {
         className="pointer-events-none absolute -bottom-24 right-10 h-80 w-80 rounded-full bg-[#020b3b]/60 blur-[110px]"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 pb-10 pt-16 sm:px-7 lg:pt-20">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 pb-2 pt-16 sm:px-7 lg:pt-20">
         {/* Top Editorial CTA Row */}
         <div className="flex flex-col items-start justify-between gap-8 border-b border-white/15 pb-14 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
@@ -101,7 +263,7 @@ const Footer = () => {
         </div>
 
         {/* Main 3-Column Dark Grid */}
-        <div className="grid grid-cols-1 gap-12 border-b border-white/15 py-14 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 gap-12 border-b border-white/15 py-12 lg:grid-cols-12 lg:gap-10">
           {/* Column 1: Brand Identity & S-T-R Values (5 Cols) */}
           <div className="lg:col-span-5">
             <Link
@@ -225,7 +387,7 @@ const Footer = () => {
         </div>
 
         {/* Bottom Copyright & S-T-R Strip */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 text-xs text-blue-100/80 sm:flex-row">
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 text-xs text-blue-100/80 sm:flex-row">
           <p>© {currentYear} STR Sourcing. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center justify-center gap-2 font-semibold tracking-wide text-white">
@@ -247,15 +409,8 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* Subtle Giant Watermark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none overflow-hidden text-center leading-none"
-      >
-        <span className="block translate-y-4 bg-gradient-to-b from-white/[0.08] to-transparent bg-clip-text text-[14vw] font-black tracking-tighter text-transparent">
-          STR
-        </span>
-      </div>
+      {/* Interactive Particle Giant Watermark */}
+      <StrParticleWatermark />
     </footer>
   );
 };

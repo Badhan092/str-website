@@ -124,7 +124,7 @@ const HeroBanner = () => {
 
                     {/* Bold Editorial Headline */}
                     <h1
-                      className={`m-0 text-[clamp(2.25rem,4.4vw,3.85rem)] font-extrabold leading-[1.12] tracking-[-0.02em] text-white transition-all duration-700 ease-out ${
+                      className={`m-0 text-[clamp(2.25rem,4.4vw,3rem)] font-extrabold leading-[1.12] tracking-[-0.02em] text-white transition-all duration-700 ease-out ${
                         isActive
                           ? "translate-y-0 opacity-100 delay-[220ms]"
                           : "translate-y-[22px] opacity-0"

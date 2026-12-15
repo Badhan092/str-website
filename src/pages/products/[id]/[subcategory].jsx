@@ -178,7 +178,7 @@ const SubcategoryDetailPage = ({ product, category }) => {
             <div
               data-aos="fade-up"
               data-aos-delay="120"
-              className="mx-auto mt-10 flex max-w-4xl flex-wrap items-center justify-center gap-2 rounded-[24px] border border-[#1658ff]/15 bg-white/85 p-3 shadow-[0_18px_42px_-16px_rgba(0,35,201,0.1)] backdrop-blur-xl"
+              className="mx-auto mt-10 flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-[24px] border border-[#1658ff]/15 bg-white/85 p-3 shadow-[0_18px_42px_-16px_rgba(0,35,201,0.1)] backdrop-blur-xl"
             >
               <Link
                 href={`/products/${product.id}`}
