@@ -20,7 +20,7 @@ const services = [
     metric: "Custom Tech Packs",
     metricSub: "Tailored Fabric & Trim Sourcing",
     icon: FiLayers,
-    image: "/img/banner/service.jpg",
+    image: "/img/banner/service-one.jpg",
     bullets: [
       "Material & Yarn Innovation",
       "Rapid Proto-Sampling",
@@ -50,7 +50,7 @@ const services = [
     metric: "24/7 Visibility",
     metricSub: "Sampling to Final Container",
     icon: FiHeadphones,
-    image: "/img/banner/service.jpg",
+    image: "/img/banner/service-three.jpg",
     bullets: [
       "Dedicated Merchandising Leads",
       "Weekly Milestone & WIP Reports",
@@ -65,7 +65,7 @@ const services = [
     metric: "4-Stage AQL",
     metricSub: "Cutting, Sewing, Inline & Final",
     icon: FiShield,
-    image: "/img/banner/service-two.jpg",
+    image: "/img/banner/service-four.jpg",
     bullets: [
       "Fabric & Cutting Audits",
       "In-Line Sewing Checks",
